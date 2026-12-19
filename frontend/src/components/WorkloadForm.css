@@ -1,0 +1,160 @@
+.workload-form {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  margin-top: 25px;
+}
+
+.workload-card {
+  background: #0f192a;
+  border: 1px solid #334155;
+  border-radius: 12px;
+  padding: 24px;
+  min-width: 0;
+}
+
+.workload-card legend {
+  color: #5eead4;
+  font-size: 18px;
+  font-weight: 700;
+  padding: 0 10px;
+}
+
+.workload-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 22px;
+  color: #94a3b8;
+  font-size: 14px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.workload-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: #e2e8f0;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 18px;
+}
+
+.workload-form input,
+.workload-form select {
+  width: 100%;
+  padding: 12px;
+  background: #172235;
+  color: #f1f5f9;
+  border: 1px solid #475569;
+  border-radius: 8px;
+  font-size: 15px;
+}
+
+.workload-form input::placeholder {
+  color: #94a3b8;
+}
+
+.workload-form input:focus,
+.workload-form select:focus {
+  border-color: #5eead4;
+}
+
+.workload-form input[type="range"] {
+  accent-color: #5eead4;
+  padding: 0;
+  cursor: pointer;
+}
+
+.range-label small {
+  color: #94a3b8;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.remove-button {
+  background: #3c1c26;
+  color: #fca5a5;
+  border: 1px solid #7f1d1d;
+  padding: 8px 12px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.add-button {
+  background: transparent;
+  color: #5eead4;
+  border: 1px dashed #5eead4;
+  border-radius: 8px;
+  padding: 14px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.add-button:hover {
+  background: #142e35;
+}
+
+.token-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: #142e35;
+  border: 1px solid #285c60;
+  border-radius: 10px;
+  padding: 20px;
+}
+
+.token-summary span {
+  color: #cbd5e1;
+  font-size: 14px;
+}
+
+.token-summary strong {
+  color: #5eead4;
+  font-size: 30px;
+  overflow-wrap: anywhere;
+}
+
+.calculate-button {
+  background: #5eead4;
+  color: #0f172a;
+  border: none;
+  border-radius: 9px;
+  padding: 15px;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.calculate-button:hover {
+  background: #2dd4bf;
+}
+
+.form-message {
+  padding: 15px;
+  background: #142e35;
+  border-radius: 8px;
+  color: #5eead4 !important;
+}
+
+@media (max-width: 600px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .workload-card {
+    padding: 15px;
+  }
+
+  .token-summary strong {
+    font-size: 24px;
+  }
+}

@@ -1,4 +1,5 @@
 import './App.css'
+import WorkloadForm from './components/WorkloadForm'
 
 function App() {
   const features = [
@@ -93,9 +94,7 @@ function App() {
             potential cost savings.
           </p>
 
-          <div className="workload-placeholder">
-            Workload input form coming next.
-          </div>
+          <WorkloadForm />
         </section>
       </main>
 
