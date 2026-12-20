@@ -1,0 +1,140 @@
+# TokenWise — Testing Documentation
+
+## 1. Testing Overview
+
+TokenWise uses Pytest to test its deterministic cost
+calculation engine, input validation, and optimization
+strategies.
+
+Tests use controlled model pricing fixtures to ensure
+repeatable results without external API dependencies.
+
+## 2. Testing Tools
+
+- Pytest
+- Pydantic validation
+- FastAPI Swagger UI
+- Manual frontend testing
+- TypeScript production build
+
+## 3. Automated Test Cases
+
+### Cost Calculation Tests
+
+| ID | Test Case | Expected Result |
+|---|---|---|
+| TC01 | Single workload | Monthly cost = $700 |
+| TC02 | Annual cost | Annual cost = $8,400 |
+| TC03 | Multiple workloads | Monthly cost = $1,400 |
+| TC04 | Zero output tokens | Monthly cost = $200 |
+| TC05 | Long-context pricing | Monthly cost = $815 |
+| TC06 | Unsupported model | ValueError raised |
+| TC07 | Negative monthly requests | Validation error |
+| TC08 | Invalid percentage | Validation error |
+
+### Optimization Tests
+
+| ID | Test Case | Expected Result |
+|---|---|---|
+| TC09 | Batch processing | Savings = $175 |
+| TC10 | Prompt caching | Savings = $90 |
+| TC11 | Batch and cache combined | Savings = $220 |
+| TC12 | Full batch eligibility | Savings = $350 |
+| TC13 | Cheaper model switching | Savings = $550 |
+| TC14 | Frontier quality restriction | Lower tiers excluded |
+| TC15 | Model routing | Savings = $385 |
+| TC16 | Committed capacity | Savings = $140 |
+| TC17 | Best strategy selection | Optimized cost = $150 |
+| TC18 | Multiple workload optimization | Annual savings = $13,200 |
+
+## 4. Double-Counting Prevention
+
+Batch processing and prompt caching are applied to
+separate request groups.
+
+Example:
+
+- Original monthly cost: $700
+- Batch eligibility: 50%
+- Repeated prefix: 50%
+- Batch savings: $175
+- Cache savings on non-batch requests: $45
+- Total savings: $220
+- Optimized monthly cost: $480
+
+This prevents the same request from receiving both
+discounts under the current conservative assumptions.
+
+## 5. Input Validation
+
+The backend validates:
+
+- Supported providers
+- Supported model IDs
+- Positive monthly request counts
+- Positive input token counts
+- Non-negative output token counts
+- Percentage values between 0 and 100
+- Maximum workload count
+- Supported task types
+- Supported quality requirements
+
+## 6. Manual Frontend Testing
+
+| Feature | Expected Behaviour |
+|---|---|
+| Provider selection | Displays corresponding models |
+| Model selection | Displays model pricing |
+| Add workload | Creates another workload |
+| Remove workload | Removes selected workload |
+| Token calculation | Updates total monthly tokens |
+| Page refresh | Restores saved workloads |
+| Invalid input | Prevents invalid calculation |
+| Calculate button | Calls optimization API |
+| Results | Displays cost and savings |
+| API failure | Displays an error message |
+| Mobile layout | Adapts to smaller screens |
+
+## 7. API Testing
+
+Endpoints tested through FastAPI Swagger UI:
+
+- GET /health
+- GET /api/models
+- POST /api/calculate
+- POST /api/optimize
+
+Swagger documentation:
+
+http://127.0.0.1:8000/docs
+
+## 8. Running Automated Tests
+
+From the backend directory:
+
+    .\venv\Scripts\python.exe -m pytest tests -v
+
+## 9. Frontend Build Verification
+
+From the frontend directory:
+
+    npm.cmd run build
+
+## 10. Test Execution Summary
+
+- Automated test cases written: 18
+- Final execution result: Pending final verification
+
+## 11. Remaining Testing
+
+- AI workload extraction
+- Lead capture
+- Email delivery
+- Public share links
+- Rate limiting
+- Deployment testing
+- Lighthouse performance and accessibility
+- Provider pricing accuracy
+- Model quality validation
+
+These will be addressed during subsequent development.
