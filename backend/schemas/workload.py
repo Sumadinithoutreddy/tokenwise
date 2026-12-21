@@ -66,3 +66,12 @@ class WorkloadRequest(BaseModel):
         min_length=1,
         max_length=50
     )
+
+class AIIntakeRequest(BaseModel):
+
+    model_config = ConfigDict(extra="forbid")
+
+    description: str = Field(
+        min_length=10,
+        max_length=3000
+    )

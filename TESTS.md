@@ -125,9 +125,33 @@ From the frontend directory:
 - Automated test cases written: 18
 - Final execution result: Pending final verification
 
-## 11. Remaining Testing
+## 11. AI Smart Intake Testing
 
-- AI workload extraction
+- Partial workload extraction
+- Complete workload extraction
+- Structured JSON validation
+- Missing field detection
+- Mocked Groq API responses
+- Frontend API integration
+- AI workload preview rendering
+- Live AI workload extraction
+- Model catalogue validation
+
+Live AI extraction and frontend compilation were
+successful. Automated backend test results and
+end-to-end optimization results remain pending
+verification.
+
+## 12. Remaining Testing
+
+- AI workload extraction accuracy
+- Invalid JSON response handling
+- Invalid workload input handling
+- Unsupported model name handling
+- Workload confirmation and cancellation
+- End-to-end cost optimization
+- API timeout and failure handling
+- Local storage persistence
 - Lead capture
 - Email delivery
 - Public share links

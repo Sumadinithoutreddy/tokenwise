@@ -93,3 +93,35 @@ export async function optimizeCost(
   return handleResponse(response);
 
 }
+
+export type IntakeWorkload = {
+  [K in keyof Workload]: Workload[K] | null;
+};
+
+
+export interface AIIntakeResponse {
+  status: string;
+  workload: IntakeWorkload;
+  missing_fields: (keyof Workload)[];
+  complete: boolean;
+}
+
+
+export async function extractWorkload(
+  description: string
+): Promise<AIIntakeResponse> {
+
+  const response = await fetch(
+    `${API_URL}/api/intake`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ description })
+    }
+  );
+
+  return handleResponse(response);
+
+}

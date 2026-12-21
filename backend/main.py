@@ -1,5 +1,7 @@
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from schemas.workload import AIIntakeRequest
+from services.ai_intake import extract_workload
 
 from schemas.workload import WorkloadRequest
 
@@ -109,4 +111,28 @@ def optimize_cost(request: WorkloadRequest):
         raise HTTPException(
             status_code=400,
             detail=str(error)
+        )
+# AI workload intake
+
+
+@app.post("/api/intake")
+def ai_intake(request: AIIntakeRequest):
+    try:
+        result = extract_workload(request.description)
+
+        return {
+            "status": "success",
+            **result
+        }
+
+    except ValueError as error:
+        raise HTTPException(
+            status_code=422,
+            detail=str(error)
+        )
+
+    except Exception:
+        raise HTTPException(
+            status_code=500,
+            detail="AI intake service failed"
         )

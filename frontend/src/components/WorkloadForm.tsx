@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from "react";
 import type { FormEvent } from "react";
 
@@ -10,10 +11,14 @@ import type {
 
 import {
   fetchModels,
-  optimizeCost
+  optimizeCost,
+  extractWorkload
 } from "../services/api";
 
-import type { AIModel } from "../services/api";
+import type {
+  AIModel,
+  IntakeWorkload
+} from "../services/api";
 
 import "./WorkloadForm.css";
 
@@ -27,7 +32,6 @@ const providers: Provider[] = [
   "Groq"
 ];
 
-
 const taskTypes: TaskType[] = [
   "Chat",
   "Classification / Extraction",
@@ -37,13 +41,11 @@ const taskTypes: TaskType[] = [
   "Agentic / Multi-step"
 ];
 
-
 const qualityRequirements: QualityRequirement[] = [
   "Must stay frontier",
   "Good enough is fine",
   "Cheapest that works"
 ];
-
 
 const STORAGE_KEY = "tokenwise-workloads";
 
@@ -61,7 +63,6 @@ interface OptimizationResult {
 
 
 function createWorkload(): Workload {
-
   return {
     id: crypto.randomUUID(),
     provider: "OpenAI",
@@ -74,34 +75,46 @@ function createWorkload(): Workload {
     repeatedPrefix: 0,
     batchEligible: 0
   };
-
 }
 
 
 function loadWorkloads(): Workload[] {
-
   try {
-
     const saved = localStorage.getItem(STORAGE_KEY);
 
     if (saved) {
-
       const parsed = JSON.parse(saved);
 
       if (Array.isArray(parsed) && parsed.length > 0) {
         return parsed;
       }
-
     }
-
   } catch {
-
     console.warn("Unable to load saved workloads.");
-
   }
 
   return [createWorkload()];
+}
 
+
+function validNumbers(workload: Workload): boolean {
+  return (
+    Number.isSafeInteger(workload.monthlyRequests) &&
+    Number.isSafeInteger(workload.inputTokens) &&
+    Number.isSafeInteger(workload.outputTokens) &&
+    workload.monthlyRequests > 0 &&
+    workload.inputTokens > 0 &&
+    workload.outputTokens >= 0 &&
+    workload.monthlyRequests <= 1000000000 &&
+    workload.inputTokens <= 10000000 &&
+    workload.outputTokens <= 10000000 &&
+    Number.isFinite(workload.repeatedPrefix) &&
+    workload.repeatedPrefix >= 0 &&
+    workload.repeatedPrefix <= 100 &&
+    Number.isFinite(workload.batchEligible) &&
+    workload.batchEligible >= 0 &&
+    workload.batchEligible <= 100
+  );
 }
 
 
@@ -129,18 +142,34 @@ function WorkloadForm() {
     useState<OptimizationResult | null>(null);
 
 
+  // AI intake state
+
+  const [description, setDescription] =
+    useState("");
+
+  const [extracting, setExtracting] =
+    useState(false);
+
+  const [intakeError, setIntakeError] =
+    useState("");
+
+  const [intakeMessage, setIntakeMessage] =
+    useState("");
+
+  const [draft, setDraft] =
+    useState<IntakeWorkload | null>(null);
+
+
+  // Load model catalogue
+
   useEffect(() => {
 
     async function loadModels() {
-
       try {
-
         const data = await fetchModels();
-
         setModels(data.models);
 
       } catch (err) {
-
         setModelError(
           err instanceof Error
             ? err.message
@@ -148,11 +177,8 @@ function WorkloadForm() {
         );
 
       } finally {
-
         setLoadingModels(false);
-
       }
-
     }
 
     loadModels();
@@ -160,30 +186,208 @@ function WorkloadForm() {
   }, []);
 
 
+  // Save workloads locally
+
   useEffect(() => {
-
     try {
-
       localStorage.setItem(
         STORAGE_KEY,
         JSON.stringify(workloads)
       );
 
     } catch {
-
       console.warn("Unable to save workloads.");
-
     }
 
   }, [workloads]);
 
+
+  // AI workload extraction
+
+  async function handleExtractWorkload() {
+
+    setIntakeError("");
+    setIntakeMessage("");
+
+    const text = description.trim();
+
+    if (text.length < 10 || text.length > 3000) {
+      setIntakeError(
+        "Please enter a description between 10 and 3000 characters."
+      );
+      return;
+    }
+
+    setExtracting(true);
+    setDraft(null);
+
+    try {
+      const response = await extractWorkload(text);
+
+      const extracted = response.workload;
+
+      const matchedModel = models.find(model =>
+        model.provider === extracted.provider &&
+        (
+          model.id.toLowerCase() ===
+            extracted.model?.toLowerCase() ||
+          model.name.toLowerCase() ===
+            extracted.model?.toLowerCase()
+        )
+      );
+
+      setDraft({
+        ...extracted,
+        id: crypto.randomUUID(),
+        model: matchedModel?.id ?? null
+      });
+
+      setIntakeMessage(
+        "Workload extracted. Review the details and complete any missing fields."
+      );
+
+    } catch (err) {
+      setIntakeError(
+        err instanceof Error
+          ? err.message
+          : "Unable to extract workload."
+      );
+
+    } finally {
+      setExtracting(false);
+    }
+  }
+
+
+  // Update AI draft
+
+  function updateDraft<K extends keyof IntakeWorkload>(
+    field: K,
+    value: IntakeWorkload[K]
+  ) {
+    setIntakeError("");
+
+    setDraft(previous =>
+      previous
+        ? { ...previous, [field]: value }
+        : null
+    );
+  }
+
+
+  function changeDraftProvider(
+    provider: Provider | null
+  ) {
+    setIntakeError("");
+
+    setDraft(previous =>
+      previous
+        ? {
+            ...previous,
+            provider,
+            model: null
+          }
+        : null
+    );
+  }
+
+
+  // Confirm AI-generated workload
+
+  function confirmDraft() {
+
+    if (!draft) return;
+
+    setIntakeError("");
+
+    if (workloads.length >= 50) {
+      setIntakeError(
+        "A maximum of 50 workloads is allowed."
+      );
+      return;
+    }
+
+    if (
+      draft.id === null ||
+      draft.provider === null ||
+      draft.model === null ||
+      draft.monthlyRequests === null ||
+      draft.inputTokens === null ||
+      draft.outputTokens === null ||
+      draft.taskType === null ||
+      draft.qualityRequirement === null ||
+      draft.repeatedPrefix === null ||
+      draft.batchEligible === null
+    ) {
+      setIntakeError(
+        "Please complete all missing fields."
+      );
+      return;
+    }
+
+    const workload: Workload = {
+      id: draft.id,
+      provider: draft.provider,
+      model: draft.model,
+      monthlyRequests: draft.monthlyRequests,
+      inputTokens: draft.inputTokens,
+      outputTokens: draft.outputTokens,
+      taskType: draft.taskType,
+      qualityRequirement: draft.qualityRequirement,
+      repeatedPrefix: draft.repeatedPrefix,
+      batchEligible: draft.batchEligible
+    };
+
+    const validModel = models.some(
+      model =>
+        model.id === workload.model &&
+        model.provider === workload.provider
+    );
+
+    if (!validModel) {
+      setIntakeError(
+        "Please select a valid model from the catalogue."
+      );
+      return;
+    }
+
+    if (!validNumbers(workload)) {
+      setIntakeError(
+        "Please enter valid workload values."
+      );
+      return;
+    }
+
+    setWorkloads(previous => [
+      ...previous,
+      workload
+    ]);
+
+    setDraft(null);
+    setDescription("");
+    setResult(null);
+    setError("");
+
+    setIntakeMessage(
+      "AI workload added successfully!"
+    );
+  }
+
+
+  function discardDraft() {
+    setDraft(null);
+    setIntakeError("");
+    setIntakeMessage("");
+  }
+
+
+  // Manual workload management
 
   function updateWorkload<K extends keyof Workload>(
     id: string,
     field: K,
     value: Workload[K]
   ) {
-
     setResult(null);
     setError("");
 
@@ -194,7 +398,6 @@ function WorkloadForm() {
           : workload
       )
     );
-
   }
 
 
@@ -202,7 +405,6 @@ function WorkloadForm() {
     id: string,
     provider: Provider
   ) {
-
     setResult(null);
     setError("");
 
@@ -217,11 +419,12 @@ function WorkloadForm() {
           : workload
       )
     );
-
   }
 
 
   function addWorkload() {
+
+    if (workloads.length >= 50) return;
 
     setResult(null);
     setError("");
@@ -230,11 +433,12 @@ function WorkloadForm() {
       ...previous,
       createWorkload()
     ]);
-
   }
 
 
   function removeWorkload(id: string) {
+
+    if (workloads.length <= 1) return;
 
     setResult(null);
     setError("");
@@ -244,9 +448,10 @@ function WorkloadForm() {
         workload => workload.id !== id
       )
     );
-
   }
 
+
+  // Cost optimization
 
   async function handleSubmit(event: FormEvent) {
 
@@ -264,51 +469,27 @@ function WorkloadForm() {
       );
 
       if (!validModel) {
-
         setError(
           "Please select a valid model for every workload."
         );
-
         return;
-
       }
 
-      if (
-        !Number.isSafeInteger(workload.monthlyRequests) ||
-        !Number.isSafeInteger(workload.inputTokens) ||
-        !Number.isSafeInteger(workload.outputTokens) ||
-        workload.monthlyRequests <= 0 ||
-        workload.inputTokens <= 0 ||
-        workload.outputTokens < 0 ||
-        workload.monthlyRequests > 1000000000 ||
-        workload.inputTokens > 10000000 ||
-        workload.outputTokens > 10000000 ||
-        workload.repeatedPrefix < 0 ||
-        workload.repeatedPrefix > 100 ||
-        workload.batchEligible < 0 ||
-        workload.batchEligible > 100
-      ) {
-
+      if (!validNumbers(workload)) {
         setError(
           "Please enter valid workload values."
         );
-
         return;
-
       }
-
     }
 
     setCalculating(true);
 
     try {
-
       const data = await optimizeCost(workloads);
-
       setResult(data);
 
     } catch (err) {
-
       setError(
         err instanceof Error
           ? err.message
@@ -316,11 +497,8 @@ function WorkloadForm() {
       );
 
     } finally {
-
       setCalculating(false);
-
     }
-
   }
 
 
@@ -336,13 +514,23 @@ function WorkloadForm() {
   );
 
 
-  function formatCurrency(value: number) {
+  const missingFields = draft
+    ? Object.entries(draft)
+        .filter(([, value]) => value === null)
+        .map(([field]) => field)
+    : [];
 
+
+  const draftModels = models.filter(
+    model => model.provider === draft?.provider
+  );
+
+
+  function formatCurrency(value: number) {
     return new Intl.NumberFormat("en-US", {
       style: "currency",
       currency: "USD"
     }).format(value);
-
   }
 
 
@@ -357,6 +545,9 @@ function WorkloadForm() {
         potential cost savings.
       </p>
 
+
+      {/* Model loading status */}
+
       {loadingModels && (
         <p role="status">Loading AI models...</p>
       )}
@@ -368,9 +559,364 @@ function WorkloadForm() {
         </p>
       )}
 
+
+      {/* AI Smart Intake */}
+
+      <div className="ai-intake-section">
+
+        <h2>AI Smart Intake</h2>
+
+        <p>
+          Describe your AI workload in plain English
+          and let AI extract the details automatically.
+        </p>
+
+        <label htmlFor="ai-description">
+          Describe your workload
+        </label>
+
+        <textarea
+          id="ai-description"
+          className="ai-description"
+          rows={5}
+          maxLength={3000}
+          value={description}
+          disabled={extracting || calculating}
+          placeholder="Example: I use OpenAI GPT-4o for a customer support chatbot with 10000 monthly requests, 1000 input tokens and 500 output tokens per request."
+          onChange={event =>
+            setDescription(event.target.value)
+          }
+        />
+
+        <small>
+          {description.length}/3000 characters
+        </small>
+
+        <p>
+          Your description is sent to an AI service.
+          Do not include API keys or confidential data.
+        </p>
+
+        <button
+          type="button"
+          className="ai-extract-btn"
+          onClick={handleExtractWorkload}
+          disabled={
+            extracting ||
+            calculating ||
+            loadingModels ||
+            !!modelError ||
+            draft !== null ||
+            description.trim().length < 10 ||
+            workloads.length >= 50
+          }
+        >
+          {extracting
+            ? "Extracting workload..."
+            : "Extract Workload with AI"}
+        </button>
+
+        {intakeError && (
+          <p className="error-message" role="alert">
+            {intakeError}
+          </p>
+        )}
+
+        {intakeMessage && (
+          <p className="intake-message" role="status">
+            {intakeMessage}
+          </p>
+        )}
+
+
+        {/* AI extraction preview */}
+
+        {draft && (
+
+          <fieldset
+            className="workload-card ai-preview"
+            disabled={calculating || extracting}
+          >
+
+            <legend>Review AI Extracted Workload</legend>
+
+            {missingFields.length > 0 && (
+              <div className="missing-fields">
+                <strong>Missing information:</strong>
+
+                <p>
+                  {missingFields.join(", ")}
+                </p>
+
+                <p>
+                  Complete these fields before adding
+                  the workload.
+                </p>
+              </div>
+            )}
+
+            <div className="form-grid">
+
+              <label>
+                AI Provider
+
+                <select
+                  value={draft.provider ?? ""}
+                  onChange={event =>
+                    changeDraftProvider(
+                      event.target.value
+                        ? event.target.value as Provider
+                        : null
+                    )
+                  }
+                >
+                  <option value="">
+                    Select a provider
+                  </option>
+
+                  {providers.map(provider => (
+                    <option
+                      key={provider}
+                      value={provider}
+                    >
+                      {provider}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+
+              <label>
+                AI Model
+
+                <select
+                  value={draft.model ?? ""}
+                  disabled={!draft.provider}
+                  onChange={event =>
+                    updateDraft(
+                      "model",
+                      event.target.value || null
+                    )
+                  }
+                >
+                  <option value="">
+                    Select a model
+                  </option>
+
+                  {draftModels.map(model => (
+                    <option
+                      key={model.id}
+                      value={model.id}
+                    >
+                      {model.name} ({model.tier})
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+
+              <label>
+                Monthly Requests
+
+                <input
+                  type="number"
+                  min="1"
+                  max="1000000000"
+                  value={draft.monthlyRequests ?? ""}
+                  placeholder="Enter monthly requests"
+                  onChange={event =>
+                    updateDraft(
+                      "monthlyRequests",
+                      event.target.value === ""
+                        ? null
+                        : Number(event.target.value)
+                    )
+                  }
+                />
+              </label>
+
+
+              <label>
+                Input Tokens per Request
+
+                <input
+                  type="number"
+                  min="1"
+                  max="10000000"
+                  value={draft.inputTokens ?? ""}
+                  placeholder="Enter input tokens"
+                  onChange={event =>
+                    updateDraft(
+                      "inputTokens",
+                      event.target.value === ""
+                        ? null
+                        : Number(event.target.value)
+                    )
+                  }
+                />
+              </label>
+
+
+              <label>
+                Output Tokens per Request
+
+                <input
+                  type="number"
+                  min="0"
+                  max="10000000"
+                  value={draft.outputTokens ?? ""}
+                  placeholder="Enter output tokens"
+                  onChange={event =>
+                    updateDraft(
+                      "outputTokens",
+                      event.target.value === ""
+                        ? null
+                        : Number(event.target.value)
+                    )
+                  }
+                />
+              </label>
+
+
+              <label>
+                Task Type
+
+                <select
+                  value={draft.taskType ?? ""}
+                  onChange={event =>
+                    updateDraft(
+                      "taskType",
+                      event.target.value
+                        ? event.target.value as TaskType
+                        : null
+                    )
+                  }
+                >
+                  <option value="">
+                    Select task type
+                  </option>
+
+                  {taskTypes.map(task => (
+                    <option key={task} value={task}>
+                      {task}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+
+              <label>
+                Quality Requirement
+
+                <select
+                  value={draft.qualityRequirement ?? ""}
+                  onChange={event =>
+                    updateDraft(
+                      "qualityRequirement",
+                      event.target.value
+                        ? event.target.value as QualityRequirement
+                        : null
+                    )
+                  }
+                >
+                  <option value="">
+                    Select quality requirement
+                  </option>
+
+                  {qualityRequirements.map(quality => (
+                    <option
+                      key={quality}
+                      value={quality}
+                    >
+                      {quality}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+
+              <label>
+                Repeated Prefix (%)
+
+                <input
+                  type="number"
+                  min="0"
+                  max="100"
+                  step="any"
+                  value={draft.repeatedPrefix ?? ""}
+                  placeholder="0 - 100"
+                  onChange={event =>
+                    updateDraft(
+                      "repeatedPrefix",
+                      event.target.value === ""
+                        ? null
+                        : Number(event.target.value)
+                    )
+                  }
+                />
+              </label>
+
+
+              <label>
+                Batch Eligible (%)
+
+                <input
+                  type="number"
+                  min="0"
+                  max="100"
+                  step="any"
+                  value={draft.batchEligible ?? ""}
+                  placeholder="0 - 100"
+                  onChange={event =>
+                    updateDraft(
+                      "batchEligible",
+                      event.target.value === ""
+                        ? null
+                        : Number(event.target.value)
+                    )
+                  }
+                />
+              </label>
+
+            </div>
+
+
+            <div className="ai-preview-actions">
+
+              <button
+                type="button"
+                className="add-btn"
+                onClick={confirmDraft}
+                disabled={
+                  missingFields.length > 0 ||
+                  workloads.length >= 50
+                }
+              >
+                Confirm & Add Workload
+              </button>
+
+              <button
+                type="button"
+                className="remove-btn"
+                onClick={discardDraft}
+              >
+                Discard Draft
+              </button>
+
+            </div>
+
+          </fieldset>
+
+        )}
+
+      </div>
+
+
+      {/* Manual workload form */}
+
       <form onSubmit={handleSubmit}>
 
-        <fieldset disabled={calculating}>
+        <fieldset disabled={calculating || extracting}>
 
           {workloads.map((workload, index) => {
 
@@ -406,7 +952,6 @@ function WorkloadForm() {
                         )
                       }
                     >
-
                       {providers.map(provider => (
                         <option
                           key={provider}
@@ -415,9 +960,7 @@ function WorkloadForm() {
                           {provider}
                         </option>
                       ))}
-
                     </select>
-
                   </label>
 
 
@@ -426,8 +969,14 @@ function WorkloadForm() {
 
                     <select
                       required
-                      disabled={loadingModels || !!modelError}
-                      value={selectedModel ? workload.model : ""}
+                      disabled={
+                        loadingModels || !!modelError
+                      }
+                      value={
+                        selectedModel
+                          ? workload.model
+                          : ""
+                      }
                       onChange={event =>
                         updateWorkload(
                           workload.id,
@@ -436,7 +985,6 @@ function WorkloadForm() {
                         )
                       }
                     >
-
                       <option value="">
                         Select a model
                       </option>
@@ -452,9 +1000,7 @@ function WorkloadForm() {
                             : ""}
                         </option>
                       ))}
-
                     </select>
-
                   </label>
 
 
@@ -496,7 +1042,6 @@ function WorkloadForm() {
                         )
                       }
                     />
-
                   </label>
 
 
@@ -517,7 +1062,6 @@ function WorkloadForm() {
                         )
                       }
                     />
-
                   </label>
 
 
@@ -538,7 +1082,6 @@ function WorkloadForm() {
                         )
                       }
                     />
-
                   </label>
 
 
@@ -555,15 +1098,12 @@ function WorkloadForm() {
                         )
                       }
                     >
-
                       {taskTypes.map(task => (
                         <option key={task} value={task}>
                           {task}
                         </option>
                       ))}
-
                     </select>
-
                   </label>
 
 
@@ -580,15 +1120,15 @@ function WorkloadForm() {
                         )
                       }
                     >
-
                       {qualityRequirements.map(quality => (
-                        <option key={quality} value={quality}>
+                        <option
+                          key={quality}
+                          value={quality}
+                        >
                           {quality}
                         </option>
                       ))}
-
                     </select>
-
                   </label>
 
 
@@ -600,6 +1140,7 @@ function WorkloadForm() {
                       type="range"
                       min="0"
                       max="100"
+                      step="any"
                       value={workload.repeatedPrefix}
                       onChange={event =>
                         updateWorkload(
@@ -609,7 +1150,6 @@ function WorkloadForm() {
                         )
                       }
                     />
-
                   </label>
 
 
@@ -621,6 +1161,7 @@ function WorkloadForm() {
                       type="range"
                       min="0"
                       max="100"
+                      step="any"
                       value={workload.batchEligible}
                       onChange={event =>
                         updateWorkload(
@@ -630,7 +1171,6 @@ function WorkloadForm() {
                         )
                       }
                     />
-
                   </label>
 
                 </div>
@@ -682,20 +1222,21 @@ function WorkloadForm() {
             disabled={
               loadingModels ||
               calculating ||
+              extracting ||
               !!modelError
             }
           >
-
             {calculating
               ? "Calculating..."
               : "Calculate & Optimize"}
-
           </button>
 
         </fieldset>
 
       </form>
 
+
+      {/* Error messages */}
 
       {error && (
 
@@ -705,6 +1246,8 @@ function WorkloadForm() {
 
       )}
 
+
+      {/* Optimization results */}
 
       {result && (
 
@@ -726,6 +1269,7 @@ function WorkloadForm() {
 
             <div className="result-card">
               <p>Current Monthly Cost</p>
+
               <h3>
                 {formatCurrency(
                   result.total_current_monthly_cost
@@ -733,8 +1277,10 @@ function WorkloadForm() {
               </h3>
             </div>
 
+
             <div className="result-card">
               <p>Optimized Monthly Cost</p>
+
               <h3>
                 {formatCurrency(
                   result.total_optimized_monthly_cost
@@ -742,8 +1288,10 @@ function WorkloadForm() {
               </h3>
             </div>
 
+
             <div className="result-card">
               <p>Monthly Savings</p>
+
               <h3>
                 {formatCurrency(
                   result.total_monthly_savings
@@ -751,8 +1299,10 @@ function WorkloadForm() {
               </h3>
             </div>
 
+
             <div className="result-card">
               <p>Annual Savings</p>
+
               <h3>
                 {formatCurrency(
                   result.total_annual_savings
@@ -760,8 +1310,10 @@ function WorkloadForm() {
               </h3>
             </div>
 
+
             <div className="result-card">
               <p>Potential Cost Reduction</p>
+
               <h3>
                 {Number(
                   result.savings_percentage
@@ -782,6 +1334,5 @@ function WorkloadForm() {
   );
 
 }
-
 
 export default WorkloadForm;
