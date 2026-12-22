@@ -130,3 +130,65 @@
 - Improve missing field guidance and user experience.
 - Verify model catalogue and pricing accuracy.
 - Expand automated test coverage.
+
+
+## Day 5 — 2026-12-22
+
+**Hours worked:** [2 hours]
+
+**Shipped today:**
+- Reviewed the existing backend optimization architecture.
+- Created TypeScript interfaces for optimization responses.
+- Implemented type-safe optimization API integration.
+- Added support for numeric string formatting.
+- Created a reusable optimization dashboard component.
+- Implemented monthly and annual cost summary cards.
+- Added current versus optimized cost comparison charts.
+- Implemented savings breakdown by optimization strategy.
+- Added individual workload recommendation cards.
+- Implemented optimization scenario comparison tables.
+- Added alternative model recommendations.
+- Added spending category assessment.
+- Displayed hypothetical committed capacity estimates.
+- Added pricing and model quality validation warnings.
+- Prevented double-counting of alternative scenario savings
+  in the dashboard breakdown.
+- Implemented responsive dashboard styling.
+- Added reduced-motion accessibility support.
+- Integrated the dashboard with the existing workload form.
+- Preserved AI Smart Intake and manual workload entry.
+- Successfully pushed Day 4 changes to GitHub.
+
+**Learned:**
+- TypeScript interfaces for complex API responses.
+- Handling Python Decimal values in React.
+- Building reusable React dashboard components.
+- Dynamic CSS-based data visualization.
+- Aggregating savings across multiple workloads.
+- Responsive CSS Grid and Flexbox layouts.
+- Separating hypothetical and selected optimization scenarios.
+- Accessible financial data presentation.
+- Resolving TypeScript type compatibility errors.
+
+**Stuck on:**
+- TypeScript response types initially conflicted with
+  existing workload result types.
+- Currency formatting initially rejected numeric strings.
+- Backend startup failed because the virtual environment
+  was not active.
+- Final automated test and production build outputs
+  remain unverified.
+- Live dashboard appearance and calculation accuracy
+  remain pending verification.
+- Provider pricing and model quality evidence
+  verification remains pending.
+
+**Tomorrow:**
+- Implement downloadable optimization reports.
+- Add CSV export functionality.
+- Implement lead capture functionality.
+- Design email report delivery.
+- Improve dashboard accessibility.
+- Add more automated integration tests.
+- Verify provider pricing and model quality evidence.
+- Prepare the application for deployment.

@@ -1,9 +1,10 @@
+
 import type { Workload } from "../types/workload";
+import type { OptimizationResponse } from "../types/optimization";
 
 const API_URL =
   import.meta.env.VITE_API_URL ||
   "http://127.0.0.1:8000";
-
 
 export interface AIModel {
   id: string;
@@ -15,7 +16,6 @@ export interface AIModel {
   status?: string;
 }
 
-
 export interface ModelsResponse {
   currency: string;
   pricing_unit: number;
@@ -24,41 +24,31 @@ export interface ModelsResponse {
   models: AIModel[];
 }
 
-
 async function handleResponse(response: Response) {
-
   const data = await response.json();
 
   if (!response.ok) {
-
     throw new Error(
       typeof data.detail === "string"
         ? data.detail
         : "Request failed. Please check your input."
     );
-
   }
 
   return data;
-
 }
 
-
 export async function fetchModels(): Promise<ModelsResponse> {
-
   const response = await fetch(
     `${API_URL}/api/models`
   );
 
   return handleResponse(response);
-
 }
-
 
 export async function calculateCost(
   workloads: Workload[]
 ) {
-
   const response = await fetch(
     `${API_URL}/api/calculate`,
     {
@@ -71,14 +61,11 @@ export async function calculateCost(
   );
 
   return handleResponse(response);
-
 }
-
 
 export async function optimizeCost(
   workloads: Workload[]
-) {
-
+): Promise<OptimizationResponse> {
   const response = await fetch(
     `${API_URL}/api/optimize`,
     {
@@ -91,13 +78,11 @@ export async function optimizeCost(
   );
 
   return handleResponse(response);
-
 }
 
 export type IntakeWorkload = {
   [K in keyof Workload]: Workload[K] | null;
 };
-
 
 export interface AIIntakeResponse {
   status: string;
@@ -106,11 +91,9 @@ export interface AIIntakeResponse {
   complete: boolean;
 }
 
-
 export async function extractWorkload(
   description: string
 ): Promise<AIIntakeResponse> {
-
   const response = await fetch(
     `${API_URL}/api/intake`,
     {
@@ -123,5 +106,4 @@ export async function extractWorkload(
   );
 
   return handleResponse(response);
-
 }

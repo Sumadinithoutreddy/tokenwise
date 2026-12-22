@@ -1,7 +1,7 @@
-
+import OptimizationDashboard from "./OptimizationDashboard";
 import { useState, useEffect } from "react";
 import type { FormEvent } from "react";
-
+import type { OptimizationResponse } from "../types/optimization";
 import type {
   Workload,
   Provider,
@@ -49,17 +49,6 @@ const qualityRequirements: QualityRequirement[] = [
 
 const STORAGE_KEY = "tokenwise-workloads";
 
-
-interface OptimizationResult {
-  total_current_monthly_cost: number;
-  total_optimized_monthly_cost: number;
-  total_monthly_savings: number;
-  total_annual_savings: number;
-  savings_percentage: number;
-  spend_category: string;
-  message: string;
-  pricing_status: string;
-}
 
 
 function createWorkload(): Workload {
@@ -139,7 +128,7 @@ function WorkloadForm() {
     useState("");
 
   const [result, setResult] =
-    useState<OptimizationResult | null>(null);
+  useState<OptimizationResponse | null>(null);
 
 
   // AI intake state
@@ -524,14 +513,6 @@ function WorkloadForm() {
   const draftModels = models.filter(
     model => model.provider === draft?.provider
   );
-
-
-  function formatCurrency(value: number) {
-    return new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency: "USD"
-    }).format(value);
-  }
 
 
   return (
@@ -1250,83 +1231,7 @@ function WorkloadForm() {
       {/* Optimization results */}
 
       {result && (
-
-        <div
-          className="optimization-results"
-          role="status"
-        >
-
-          <h2>Optimization Results</h2>
-
-          {result.pricing_status !== "verified" && (
-            <p>
-              Preliminary estimate using unverified pricing.
-              Model quality must be validated before switching.
-            </p>
-          )}
-
-          <div className="results-grid">
-
-            <div className="result-card">
-              <p>Current Monthly Cost</p>
-
-              <h3>
-                {formatCurrency(
-                  result.total_current_monthly_cost
-                )}
-              </h3>
-            </div>
-
-
-            <div className="result-card">
-              <p>Optimized Monthly Cost</p>
-
-              <h3>
-                {formatCurrency(
-                  result.total_optimized_monthly_cost
-                )}
-              </h3>
-            </div>
-
-
-            <div className="result-card">
-              <p>Monthly Savings</p>
-
-              <h3>
-                {formatCurrency(
-                  result.total_monthly_savings
-                )}
-              </h3>
-            </div>
-
-
-            <div className="result-card">
-              <p>Annual Savings</p>
-
-              <h3>
-                {formatCurrency(
-                  result.total_annual_savings
-                )}
-              </h3>
-            </div>
-
-
-            <div className="result-card">
-              <p>Potential Cost Reduction</p>
-
-              <h3>
-                {Number(
-                  result.savings_percentage
-                ).toFixed(2)}%
-              </h3>
-            </div>
-
-          </div>
-
-          <p>{result.message}</p>
-
-        </div>
-
+           <OptimizationDashboard result={result} />
       )}
 
     </section>

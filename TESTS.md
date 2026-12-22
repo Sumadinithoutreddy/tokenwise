@@ -142,7 +142,34 @@ successful. Automated backend test results and
 end-to-end optimization results remain pending
 verification.
 
-## 12. Remaining Testing
+
+## 12. Optimization Dashboard Testing
+
+- TypeScript optimization response validation
+- Numeric string and currency formatting
+- Current monthly cost display
+- Optimized monthly cost display
+- Monthly and annual savings display
+- Savings percentage display
+- Cost comparison charts
+- Strategy-wise savings breakdown
+- Individual workload recommendations
+- Optimization scenario comparison
+- Alternative model recommendations
+- Spending category assessment
+- Hypothetical committed capacity estimates
+- Prevention of double-counting savings
+- Responsive dashboard layouts
+- Reduced-motion accessibility
+- Integration with AI Smart Intake
+- Integration with manual workload entry
+
+The dashboard features have been implemented.
+Final automated test results, production build
+results and live dashboard accuracy remain
+pending verification.
+
+## 13. Remaining Testing
 
 - AI workload extraction accuracy
 - Invalid JSON response handling
@@ -150,8 +177,13 @@ verification.
 - Unsupported model name handling
 - Workload confirmation and cancellation
 - End-to-end cost optimization
+- Dashboard calculation accuracy
+- Multiple workload optimization
+- Zero-savings scenario handling
 - API timeout and failure handling
 - Local storage persistence
+- Downloadable optimization reports
+- CSV export
 - Lead capture
 - Email delivery
 - Public share links
@@ -162,3 +194,4 @@ verification.
 - Model quality validation
 
 These will be addressed during subsequent development.
+
