@@ -53,3 +53,7 @@ Thumbs.db
 *.db
 *.sqlite
 *.sqlite3
+
+# Lead capture database
+backend/data/leads.db
+backend/data/leads.db-*

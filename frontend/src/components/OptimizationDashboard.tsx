@@ -3,7 +3,8 @@ import type {
   OptimizationResponse,
   NumericValue,
 } from "../types/optimization";
-
+import { exportOptimizationCSV } from "../services/reportExport";
+import LeadCapture from "./LeadCapture";
 interface OptimizationDashboardProps {
   result: OptimizationResponse;
 }
@@ -104,10 +105,44 @@ export default function OptimizationDashboard({
           </p>
         </div>
 
-        <span className="dashboard-badge">
-          {result.workload_count} Workload(s)
-        </span>
-      </div>
+          <div className="dashboard-actions">
+            <span className="dashboard-badge">
+              {result.workload_count} Workload(s)
+            </span>
+
+            <button
+              type="button"
+              className="export-btn csv-export-btn"
+              onClick={() => exportOptimizationCSV(result)}
+            >
+              Download CSV
+            </button>
+
+            
+<button
+  type="button"
+  className="export-btn pdf-export-btn"
+  onClick={async () => {
+    try {
+      const { exportOptimizationPDF } =
+        await import("../services/pdfExport");
+
+      exportOptimizationPDF(result);
+    } catch (error) {
+      console.error("PDF export failed:", error);
+
+      window.alert(
+        "Unable to generate PDF. Please try again."
+      );
+    }
+  }}
+>
+  Download PDF
+</button>
+
+          </div>
+
+        </div>
 
       <div className="dashboard-warning">
         Pricing and model quality evidence remain
@@ -542,7 +577,7 @@ export default function OptimizationDashboard({
         ))}
 
       </div>
-
+      <LeadCapture result={result} />
     </section>
   );
 }

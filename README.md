@@ -233,6 +233,20 @@ See [TESTS.md](TESTS.md) for testing documentation.
 - [ ] Interactive cost comparison charts
 - [ ] Savings breakdown by optimization strategy
 - [ ] Verified provider pricing
+
+- [x] Downloadable optimization reports
+- [x] CSV report export
+- [x] PDF report export
+- [x] Lazy-loaded PDF generation
+- [x] Optional lead capture
+- [x] SQLite lead storage
+- [x] Email template preparation
+- [x] Environment configuration template
+- [ ] Actual email report delivery
+- [ ] Public shareable report links
+- [ ] Provider pricing verification
+- [ ] Model quality benchmarking
+- [ ] Production privacy and security controls
 - [ ] API rate limiting
 - [ ] Production deployment
 
@@ -254,3 +268,70 @@ testing and dashboard improvements remain in progress.
 ---
 
 TokenWise | Spend less on AI. Build more.
+
+## Report Export and Lead Capture
+
+TokenWise provides downloadable optimization reports
+and an optional lead capture system for users seeking
+further AI cost optimization assistance.
+
+### CSV Report Export
+
+- Download detailed optimization results in CSV format.
+- View monthly and annual savings estimates.
+- Export individual workload analysis.
+- Compare optimization strategies and alternative models.
+- Review hypothetical committed capacity savings.
+- Supports spreadsheet-compatible formatting.
+
+### PDF Report Export
+
+- Download professionally formatted PDF reports.
+- Executive summary of estimated AI costs and savings.
+- Monthly cost comparison visualizations.
+- Detailed workload-level recommendations.
+- Alternative model and strategy comparisons.
+- Pricing and quality validation disclaimers.
+- Lazy-loaded PDF generation to reduce initial bundle size.
+
+### Optional Lead Capture
+
+- Collect contact details from interested users.
+- Optional company information.
+- Explicit user consent before submission.
+- Backend request validation using Pydantic.
+- Local SQLite database storage.
+- Submission loading, success and error states.
+- Responsive lead capture interface.
+
+Report downloads remain available without submitting
+contact information.
+
+### Email Delivery Preparation
+
+- Reusable backend email template service.
+- Environment-based SMTP configuration.
+- Monthly and annual savings email summary.
+- Email delivery enable/disable configuration.
+- Example environment configuration file.
+
+Actual email transmission is not yet implemented.
+
+## Known Limitations
+
+TokenWise is currently an MVP designed to demonstrate
+AI-powered LLM cost analysis and optimization.
+
+- Provider pricing requires independent verification.
+- Savings estimates are based on supplied workload data.
+- Model switching recommendations require quality testing.
+- Committed capacity discounts are hypothetical.
+- Lead information is stored locally using SQLite.
+- Production privacy and security controls are pending.
+- Email templates are implemented, but actual email
+  delivery is not available.
+- Public deployment and shareable reports are planned
+  for future releases.
+
+Optimization recommendations should be validated before
+being applied to production AI workloads.

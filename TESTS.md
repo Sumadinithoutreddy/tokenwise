@@ -195,3 +195,163 @@ pending verification.
 
 These will be addressed during subsequent development.
 
+---
+
+## 14. CSV Report Export Testing
+
+### Implemented Checks
+
+- CSV file generation and download.
+- Monthly and annual savings summaries.
+- Individual workload cost breakdowns.
+- Optimization strategy comparisons.
+- Alternative model recommendations.
+- Hypothetical committed capacity scenarios.
+- CSV formula injection protection.
+- Spreadsheet-compatible formatting.
+
+### Testing Status
+
+- Manual CSV download: Passed.
+- Detailed report accuracy: Pending verification.
+- Special character handling: Pending verification.
+
+---
+
+## 15. PDF Report Export Testing
+
+### Implemented Features
+
+- PDF generation using jsPDF.
+- Structured tables using jsPDF-AutoTable.
+- Executive summary and savings estimates.
+- Monthly cost comparison visualizations.
+- Workload-level recommendations.
+- Alternative model comparisons.
+- Pricing and quality disclaimers.
+- Dynamic import for lazy-loaded PDF generation.
+
+### Testing Status
+
+- Initial PDF integration build: Passed.
+- PDF download and rendering: Pending verification.
+- Multi-page report formatting: Pending verification.
+- Large workload report generation: Pending verification.
+- Bundle size after lazy loading: Pending verification.
+
+---
+
+## 16. Lead Capture Testing
+
+### Implemented Validation
+
+- Required full name.
+- Valid email address.
+- Optional company information.
+- Mandatory user consent.
+- Non-negative savings estimates.
+- Backend request validation.
+- Submission loading state.
+- Success and error handling.
+- Local SQLite database storage.
+
+### API Endpoint
+
+POST /api/leads
+
+### Remaining Verification
+
+- Successful lead submission.
+- Invalid email rejection.
+- Missing consent rejection.
+- Invalid savings rejection.
+- SQLite database persistence.
+- Duplicate submission handling.
+- API failure handling.
+- Responsive form layout.
+
+Lead submission remains optional and is not required
+for downloading optimization reports.
+
+---
+
+## 17. Email Service Testing
+
+### Implemented Features
+
+- Reusable email template generation.
+- Monthly and annual savings formatting.
+- Environment-based email configuration.
+- Email delivery enable/disable configuration.
+- Backend environment configuration template.
+
+### Testing Status
+
+- Email template generation: Implemented.
+- Dedicated automated email tests: Pending.
+- Actual SMTP transmission: Not implemented.
+- PDF email attachments: Not implemented.
+- Email delivery confirmation: Not implemented.
+
+Email delivery remains disabled by default.
+
+---
+
+## 18. Security and Privacy Testing
+
+### Implemented Measures
+
+- Pydantic backend request validation.
+- Parameterized SQLite queries.
+- Explicit lead capture consent.
+- CSV formula injection protection.
+- Git ignore rules for local database files.
+- Environment-based credential configuration.
+
+### Remaining Verification
+
+- Confirm private environment files are ignored.
+- Confirm lead database files are ignored.
+- Verify no credentials are committed to GitHub.
+- API rate limiting.
+- Production database access controls.
+- Personal data retention and deletion policies.
+- Production CORS configuration.
+- Deployment security testing.
+
+---
+
+## 19. Day 6 Final Testing Summary
+
+Date: December 23, 2026
+
+| Component | Status |
+|---|---|
+| Cost Calculation Engine | Implemented |
+| Optimization Engine | Implemented |
+| AI Workload Intake | Implemented |
+| Optimization Dashboard | Implemented |
+| CSV Export | Manual Download Passed |
+| PDF Export | Implemented |
+| PDF Lazy Loading | Implemented |
+| Lead Capture API | Implemented |
+| SQLite Lead Storage | Implemented |
+| Lead Capture Interface | Implemented |
+| Email Template Service | Implemented |
+| Actual Email Delivery | Not Implemented |
+| Final Backend Test Suite | Results Unconfirmed |
+| Final Frontend Build | Results Unconfirmed |
+| Production Deployment | Pending |
+
+### Conclusion
+
+TokenWise has reached the MVP feature-completion stage.
+
+The application demonstrates AI-powered workload intake,
+LLM cost analysis, optimization recommendations,
+interactive savings visualizations, downloadable reports,
+and optional lead capture.
+
+Further verification, pricing validation, quality
+benchmarking, security improvements and production
+deployment are required before production use.

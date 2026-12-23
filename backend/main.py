@@ -1,9 +1,23 @@
+
+import logging
+import sqlite3
+
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from schemas.workload import AIIntakeRequest
+
+from schemas.workload import (
+    AIIntakeRequest,
+    WorkloadRequest
+)
+
+from schemas.lead import (
+    LeadRequest,
+    LeadResponse
+)
+
 from services.ai_intake import extract_workload
 
-from schemas.workload import WorkloadRequest
+from services.lead_service import create_lead
 
 from services.cost_engine import (
     load_models,
@@ -13,6 +27,8 @@ from services.cost_engine import (
 from services.optimization_engine import (
     analyze_all_workloads
 )
+
+logger = logging.getLogger(__name__)
 
 
 app = FastAPI(
@@ -135,4 +151,49 @@ def ai_intake(request: AIIntakeRequest):
         raise HTTPException(
             status_code=500,
             detail="AI intake service failed"
+        )
+
+
+# ========================================
+# LEAD CAPTURE ENDPOINT
+# ========================================
+
+@app.post(
+    "/api/leads",
+    response_model=LeadResponse,
+    status_code=201
+)
+def submit_lead(request: LeadRequest):
+    try:
+        result = create_lead(
+            name=request.name,
+            email=str(request.email),
+            company=request.company,
+            monthly_savings=request.monthly_savings,
+            annual_savings=request.monthly_savings * 12,
+            consent=request.consent
+        )
+
+        return result
+
+    except ValueError:
+        raise HTTPException(
+            status_code=422,
+            detail="Invalid lead submission."
+        )
+
+    except sqlite3.Error:
+        logger.error("Lead database operation failed.")
+
+        raise HTTPException(
+            status_code=500,
+            detail="Unable to save your request."
+        )
+
+    except Exception:
+        logger.error("Lead submission failed.")
+
+        raise HTTPException(
+            status_code=500,
+            detail="Lead submission service failed."
         )

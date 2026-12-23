@@ -107,3 +107,37 @@ export async function extractWorkload(
 
   return handleResponse(response);
 }
+
+export interface LeadRequest {
+  name: string;
+  email: string;
+  company?: string | null;
+  monthly_savings: number;
+  annual_savings: number;
+  consent: boolean;
+}
+
+export interface LeadResponse {
+  id: string;
+  status: "success";
+  message: string;
+}
+
+export async function submitLead(
+  lead: LeadRequest
+): Promise<LeadResponse> {
+  const response = await fetch(
+    `${API_URL}/api/leads`,
+    {
+      method: "POST",
+
+      headers: {
+        "Content-Type": "application/json",
+      },
+
+      body: JSON.stringify(lead),
+    }
+  );
+
+  return handleResponse(response);
+}
